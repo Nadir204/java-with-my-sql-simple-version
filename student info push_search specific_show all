@@ -1,0 +1,126 @@
+package com.example.demo;
+
+import java.sql.*;
+import java.util.Scanner;
+
+public class InsertExample {
+    public static void main(String[] args){
+
+        String address ="jdbc:mysql://localhost:3306/demostudent";
+        String user ="root";
+        String password="";
+        Scanner input = new Scanner(System.in);
+
+        try{
+
+            Connection conec = DriverManager.getConnection(address,user,password);
+            System.out.println("connected successfully");
+            int id;
+            String name,clases;
+            int choice,custom_search;
+
+            while(true) {
+
+
+                System.out.println("enter 1 for insert");
+                System.out.println("enter 2 for view data");
+                System.out.println("enter 3 for view specific data");
+                choice=input.nextInt();
+                input.nextLine();
+                System.out.println("--------------------------------------------------------------------------------------");
+
+
+
+                switch (choice) {
+                    case 1:
+                        while (true) {
+                            System.out.println("enter id(0 to stop ): ");
+                            id = input.nextInt();
+                            input.nextLine();
+                            if(id==0){
+                                System.out.println("exiting.....");
+
+                                break;
+                            }
+                            System.out.println("enter name= ");
+                            name = input.nextLine();
+                            System.out.println("enter class= ");
+                            clases = input.nextLine();
+                            Statement stmt = conec.createStatement();
+                            String sql = "insert into students(id,name,class,date) values(?,?,?,?)";
+                            PreparedStatement ps = conec.prepareStatement(sql);
+                            ps.setInt(1, id);
+                            ps.setString(2, name);
+                            ps.setString(3, clases);
+                            ps.setDate(4, java.sql.Date.valueOf("2025-10-18"));
+                            System.out.println(ps.executeUpdate());
+
+                        }
+
+
+                    case 2:
+                        String viewdata = "select * from students";
+                        PreparedStatement ps1 = conec.prepareStatement(viewdata);
+                        //ps1 er dara sql query patailam then rs a store korbo and eijonno akana ps1.executeque.. use hoise
+                        ResultSet rs = ps1.executeQuery();
+                        System.out.println("-----------------------------------------------------------------------------------------------------------------------------------");
+                        System.out.println("");
+
+                        System.out.printf("%-5s %-20s %-20s %-12s%n", "id", "name", "class", "date");
+                        while (rs.next()) {
+                            System.out.printf("%-5d %-20s %-20s %-12s%n",
+                                    rs.getInt("id"), rs.getString("name"),
+                                    rs.getString("class"), rs.getString("date")
+
+                            );
+                        }
+                        System.out.println("-----------------------------------------------------------------------------------------------------------------------------------");
+                        System.out.println("");
+                        break;
+
+                    case 3:
+                        System.out.println("enter id for search =");
+                        custom_search = input.nextInt();
+                        input.nextLine();
+
+
+                        String specdata = "select * from students where id = ?";
+                        //prottek ta sql query jeita dia kaj kora hoi , sql database e push korar jonno preapared statement er object banaite hobe like akana ami ps1 use korte parbo na cz oita onno sql query kheye nise
+                        PreparedStatement ps2 = conec.prepareStatement(specdata);
+                        ps2.setInt(1, custom_search);
+                        // System.out.println(ps2.executeUpdate()); can not use this while i am useing select cz aita That line is only for printing how many rows were affected when you do INSERT, UPDATE, or DELETE. and aita akta int number return kore jeheto ami akana kono row update kori nai so error asbe
+                        //for showing output
+
+                        ResultSet rs2 = ps2.executeQuery();
+                        System.out.println("");
+                        System.out.println("");
+                        System.out.printf("%-5s %-20s %-20s %-12s%n", "id", "name", "class", "date");
+                        System.out.println("-----------------------------------------------------------------------------------------------------");
+                        while (rs2.next()) {
+                            System.out.printf("%-5d %-20s %-20s %-12s%n"
+                                    , rs2.getInt("id"), rs2.getString("name"), rs2.getString("class"), rs2.getString("date")
+
+
+                            );
+
+                        }
+                        System.out.println("-----------------------------------------------------------------------------------------------------------------------------------");
+                        System.out.println("");
+                        break;
+
+
+                }
+            }
+
+
+        }
+        catch (SQLException e){
+            System.out.println("error :"+e.getMessage());
+
+        }
+
+
+    }
+
+
+}
